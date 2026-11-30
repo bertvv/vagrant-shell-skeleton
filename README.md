@@ -2,9 +2,7 @@
 
 Scaffolding code for a multi-VM Vagrant environment with shell provisioning. It is based on my reusable "[One Vagrantfile to rule them all](https://bertvv.github.io/notes-to-self/2015/10/05/one-vagrantfile-to-rule-them-all/)" (I gave a [lightning talk about this](https://youtu.be/qJ0VNO6z68M) at [Config Management Camp 2016 Ghent](http://cfgmgmtcamp.eu/) - [slides here](http://www.slideshare.net/bertvanvreckem/one-vagrantfile-to-rule-them-all)). Hosts are defined in a simple Yaml format (see below), so setting up a multi-VM environment becomes almost trivial.
 
-For a more advanced Vagrant setup with Ansible provisioning, see this project's big brother, [ansible-skeleton](https://github.com/bertvv/ansible-skeleton).
-
-If you like/use this project, please consider giving it a star. Thanks!
+⭐ If you like/use this project, please consider giving it a star. Thanks! ⭐
 
 ## Getting started
 
@@ -20,7 +18,7 @@ The short version... After forking and cloning, add VMs in `vagrant-hosts.yml`, 
     - ip: 192.168.56.31
 ```
 
-and write a provisioning script with the same name as the VM in the `provisioning/` folder (e.g. `provisioning/srv001.sh`).
+and write a provisioning script with the same name as the VM in the `provisioning/` folder (e.g. `provisioning/srv001.sh` for a Linux VM, or `provisioning/CLIENT-01.ps1` for a Windows VM).
 
 ### Fork & clone
 
@@ -241,6 +239,12 @@ Host-specific provisioning scripts may source both files.
 ## Contributors
 
 - [Bert Van Vreckem](https://github.com/bertvv/) (maintainer)
+- [Brian Stewart](https://github.com/thecodesmith) (*)
+- [Jeroen De Meerleer](https://github.com/JeroenED) (*)
+- [Mathias Stadler](https://github.com/MathiasStadler) (*)
+- [Nicky Cobbaert](https://github.com/NickyCobbaert)
+
+(*) Contributed in this repo's "parent" project <https://github.com/ansible-skeleton>.
 
 ## License
 
