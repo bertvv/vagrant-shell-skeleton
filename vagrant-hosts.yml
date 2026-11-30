@@ -12,5 +12,16 @@
 ---
 
 - name: 'srv001'
-  ip: '192.168.56.9'
   box: 'bento/almalinux-9'
+  networks:
+   -  ip: '192.168.56.9'
+      netmask: 255.255.255.0
+
+- name: 'client001'
+  vm_name: windows-client
+  box: gusztavvargadr/windows-11
+  group: windows_clients
+  memory: 4096
+  cpus: 2
+  show_gui: true
+  
