@@ -102,10 +102,10 @@ Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
       # Raise an error if 'box' is not specified in the host definition
       raise "Missing 'box' for host #{host['name']}" unless host.key?('box')
 
+      node.vm.hostname = host['name']
       node.vm.box = host['box']
       node.vm.box_url = host['box_url'] if host.key? 'box_url'
-      node.vm.hostname = host['name']
-      node.vm.boot_timeout = 600 #Extends time to boot
+      node.vm.boot_timeout = host['timeout'] if host.key? 'timeout'
       
       # Configure one or more additional network interfaces.
       #

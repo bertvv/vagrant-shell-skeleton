@@ -80,6 +80,7 @@ Lines starting with " ↳ " denote suboptions for the setting in the line above.
 | ↳ `src`           | string       | -                     | Source directory on the host system        |
 | ↳ `dest`          | string       | -                     | Mount point in the guest                   |
 | ↳ `options`       | dict         | -                     | Options for the synced folder              |
+| `timeout`         | int          | -                     | Boot timeout in seconds                    |
 | `vm_name`         | string       | *folder-name-randomNr*| Name shown in VBox                         |
 
 ### Remarks

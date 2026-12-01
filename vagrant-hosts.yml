@@ -25,6 +25,7 @@
   memory: 4096
   cpus: 2
   show_gui: true
+  timeout: 600
   
 # A more elaborate example showcasing most settings
 
