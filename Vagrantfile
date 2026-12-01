@@ -16,9 +16,6 @@ require 'yaml'
 # set default LC_ALL for all BOXES
 ENV["LC_ALL"] = "en_US.UTF-8"
 
-# Set your default base box here
-DEFAULT_BASE_BOX = 'bento/almalinux-9'
-
 # Directory containing VM provisioning scripts
 PROVISIONING_SCRIPT_DIR = 'provisioning/'
 
@@ -62,7 +59,6 @@ def network_options(network)
   options[:mac] = network['mac'].gsub(/[-:]/, '') if network.key?('mac')
   options[:auto_config] = network['auto_config'] if network.key?('auto_config')
   
-  
   if network.key?('intnet') && network['intnet']
     options[:virtualbox__intnet] =
       network['intnet'].is_a?(String) ? network['intnet'] : true
@@ -102,12 +98,14 @@ end
 Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
   hosts.each do |host|
     config.vm.define host['name'] do |node|
-      node.vm.box = host['box'] ||= DEFAULT_BASE_BOX
-      node.vm.box_url = host['box_url'] if host.key? 'box_url'
-      node.vm.boot_timeout = 600 #Extends time to boot
 
+      # Raise an error if 'box' is not specified in the host definition
+      raise "Missing 'box' for host #{host['name']}" unless host.key?('box')
+
+      node.vm.box = host['box']
+      node.vm.box_url = host['box_url'] if host.key? 'box_url'
       node.vm.hostname = host['name']
-      
+      node.vm.boot_timeout = 600 #Extends time to boot
       
       # Configure one or more additional network interfaces.
       #
@@ -179,4 +177,4 @@ Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
 end
 
 # -*- mode: ruby -*-
-# vi: ft=ruby :
+# vi: ft=ruby
