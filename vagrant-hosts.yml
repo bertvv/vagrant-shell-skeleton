@@ -12,10 +12,9 @@
 ---
 
 - name: 'srv001'
-  box: 'bento/almalinux-9'
+  box: 'bento/almalinux-10'
   networks:
-   -  ip: '192.168.56.9'
-      netmask: 255.255.255.0
+   -  ip: '192.168.56.10'
 
 - name: 'client001'
   vm_name: windows-client
@@ -25,3 +24,42 @@
   cpus: 2
   show_gui: true
   
+# A more elaborate example showcasing most settings
+
+- name: srv002
+  box: bento/debian-13
+  
+  cpus: 3
+  memory: 3072
+  show_gui: true
+  
+  disks:
+    - name: extradisk1
+      size: '5GB'
+    - name: extradisk2
+      size: '5GB'
+    - name: extradisk3
+      size: '5GB'
+  synced_folders:
+    - src: 'provisioning'
+      dest: '/mnt/provisioning'
+      options:
+        :create: true
+        :owner: vagrant
+        :group: vagrant
+        :mount_options:
+          - 'dmode=0755'
+          - 'fmode=0644'
+
+  networks:
+    - ip: 192.168.20.13
+      netmask: 255.255.255.128
+      mac: '00:11:de:ad:be:ef'
+      intnet: true
+  forwarded_ports:
+    - guest: 22
+      host: 22222
+    - guest: 443
+      host: 8443
+
+
