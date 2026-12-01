@@ -49,11 +49,12 @@ You should at least give each VM a `name:`, other settings (see below) are optio
 
 The table below summarizes all supported settings for specifying VM properties. Apart from the VM `name` and `box`, all settings are optional.
 
+Lines starting with " ↳ " denote suboptions for the setting in the line above.  
+
 | Name              | Type         | Default               | Description                                |
 | ----------------- | ------------ | --------------------- | ------------------------------------------ |
-| `auto_config`     | bool         | `true`                | Disable auto configuration of network      |
-| `box_url`         | string       | -                     | URL to the Vagrant box                     |
 | `box`             | string       | -                     | Vagrant base box (**mandatory**)           |
+| `box_url`         | string       | -                     | URL to download the Vagrant box            |
 | `cpus`            | int          | -                     | Number of CPUs for the VM                  |
 | `disks`           | list of dict | []                    | List of disks to be added to the VM        |
 | ↳ `name`          | string       | -                     | Name of the disk                           |
@@ -65,6 +66,7 @@ The table below summarizes all supported settings for specifying VM properties. 
 | `memory`          | int          | -                     | Memory size in MB                          |
 | `name`            | string       | -                     | Hostname for the VM (**mandatory**)        |
 | `networks`        | list of dict | []                    | Network adapters (see examples below)      |
+| ↳ `auto_config`   | bool         | `true`                | Disable auto configuration of network      |
 | ↳ `ip`            | string       | DHCP                  | IP address for the VM                      |
 | ↳ `bridge`        | string       | *vagrant will ask*    | Chosen adapter for the Bridged Adapter     |
 | ↳ `bridged`       | bool         | `false`               | Use Bridged Adapter instead of host-only   |
