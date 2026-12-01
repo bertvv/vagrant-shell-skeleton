@@ -13,23 +13,23 @@
 require 'rbconfig'
 require 'yaml'
 
+VAGRANTFILE_API_VERSION = '2'
+
 # set default LC_ALL for all BOXES
 ENV["LC_ALL"] = "en_US.UTF-8"
 
 # Directory containing VM provisioning scripts
 PROVISIONING_SCRIPT_DIR = 'provisioning/'
 
-#
-# No changes needed below this point
-#
-
-VAGRANTFILE_API_VERSION = '2'
+# The directory name will be used as a group name in VBox
 PROJECT_NAME = '/' + File.basename(Dir.getwd)
 
+# Load VM definitions from the YAML file
 hosts = YAML.load_file('vagrant-hosts.yml')
 
 # {{{ Helper functions
 
+# Are we on Windows?
 def windows_host?
   Vagrant::Util::Platform.windows?
 end
@@ -102,6 +102,7 @@ Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
       # Raise an error if 'box' is not specified in the host definition
       raise "Missing 'box' for host #{host['name']}" unless host.key?('box')
 
+      # Basic settings
       node.vm.hostname = host['name']
       node.vm.box = host['box']
       node.vm.box_url = host['box_url'] if host.key? 'box_url'
@@ -129,20 +130,18 @@ Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
       node.ssh.username = host['ssh_username'] if host.key? 'ssh_username'
       node.ssh.password = host['ssh_password'] if host.key? 'ssh_password'
 
+      # Set synced folders and port forwarding rules
       custom_synced_folders(node.vm, host)
       forwarded_ports(node.vm, host)
 
-      # Add disks to the VM
+      # Add additional disks to the VM
       if host.key?('disks') && host['disks'].is_a?(Array)
         host['disks'].each do |disk|
           node.vm.disk :disk, name: disk['name'], size: disk['size']
         end
       end
 
-      # - group: name_of_group_in_VBox
-      # - name: name of the vm in VBox
-      #
-      # Add VM to a VirtualBox group
+      # VirtualBox-specific settings
       node.vm.provider :virtualbox do |vb|
         vb.name = host['vm_name']
         vb.gui = host['show_gui'] || false
