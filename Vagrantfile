@@ -129,6 +129,9 @@ Vagrant.configure(VAGRANTFILE_API_VERSION) do |config|
       node.ssh.username = host['ssh_username'] if host.key? 'ssh_username'
       node.ssh.password = host['ssh_password'] if host.key? 'ssh_password'
 
+      custom_synced_folders(node.vm, host)
+      forwarded_ports(node.vm, host)
+
       # Add disks to the VM
       if host.key?('disks') && host['disks'].is_a?(Array)
         host['disks'].each do |disk|
