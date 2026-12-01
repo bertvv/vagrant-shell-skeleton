@@ -1,6 +1,6 @@
 # Vagrant environment with shell provisioning
 
-Scaffolding code for a multi-VM Vagrant environment with shell provisioning. It is based on my reusable "[One Vagrantfile to rule them all](https://bertvv.github.io/notes-to-self/2015/10/05/one-vagrantfile-to-rule-them-all/)" (I gave a [lightning talk about this](https://youtu.be/qJ0VNO6z68M) at [Config Management Camp 2016 Ghent](http://cfgmgmtcamp.eu/) - [slides here](http://www.slideshare.net/bertvanvreckem/one-vagrantfile-to-rule-them-all)). Hosts are defined in a simple Yaml format (see below), so setting up a multi-VM environment becomes almost trivial.
+Scaffolding code for a multi-VM Vagrant environment with shell provisioning. It is based on my reusable "[One Vagrantfile to rule them all](https://bertvv.github.io/notes-to-self/2015/10/05/one-vagrantfile-to-rule-them-all/)" (I gave a [lightning talk about this](https://youtu.be/qJ0VNO6z68M) at [Config Management Camp 2016 Ghent](http://cfgmgmtcamp.eu/) - [slides here](http://www.slideshare.net/bertvanvreckem/one-vagrantfile-to-rule-them-all)). Hosts are defined in a YAML file (see below), in order to simplify the process of setting up a multi-VM environment.
 
 ⭐ If you like/use this project, please consider giving it a star. Thanks! ⭐
 
@@ -14,6 +14,7 @@ The short version... After forking and cloning, add VMs in `vagrant-hosts.yml`, 
 # vagrant-hosts.yml
 ---
 - name: srv001
+  box: bento/almalinux-10
   networks:
     - ip: 192.168.56.31
 ```
@@ -26,42 +27,33 @@ First of all, fork this project and give it a suitable name. Then, clone it loca
 
 When booting up the VMs, Vagrant will create a VM group with the same name as the directory where the `Vagrantfile` is located. **Remark** that this will fail when you give a VM the same name as that directory!
 
-### Choose default base box
-
-Modify the [Vagrantfile](Vagrantfile) to select your favourite base box. Currently, it is set to `bento/almalinux-9` from the [Bento project](https://app.vagrantup.com/bento) by Chef. This is probably the only time you need to edit the `Vagrantfile`.
-
-```Ruby
-# Set your default base box here
-DEFAULT_BASE_BOX = 'bento/almalinux-9'
-```
-
 ### Specify VMs
 
 Next, edit `vagrant-hosts.yml` to specify the VMs in your Vagrant environment. e.g.:
 
 ```Yaml
 - name: 'srv001'
-  box: 'bento/almalinux-9'
+  box: 'bento/almalinux-10'
   networks:
     -  ip: '192.168.56.10'
 
 - name: 'srv002'
-  box: 'bento/fedora-latest'
+  box: 'bento/debian-13'
   networks:
-    -  ip: '192.168.56.11'
+    -  ip: '192.168.56.13'
 ```
 
 You should at least give each VM a `name:`, other settings (see below) are optional. A host-only adapter is created and the given IP assigned to that interface.
 
 ## Supported settings for `vagrant-hosts.yml`
 
-The table below summarizes all supported settings for specifying VM properties. Apart from the VM `name`, all settings are optional.
+The table below summarizes all supported settings for specifying VM properties. Apart from the VM `name` and `box`, all settings are optional.
 
 | Name              | Type         | Default               | Description                                |
 | ----------------- | ------------ | --------------------- | ------------------------------------------ |
 | `auto_config`     | bool         | `true`                | Disable auto configuration of network      |
 | `box_url`         | string       | -                     | URL to the Vagrant box                     |
-| `box`             | string       | `bento/almalinux-9`   | Vagrant base box                           |
+| `box`             | string       | -                     | Vagrant base box (**mandatory**)           |
 | `cpus`            | int          | -                     | Number of CPUs for the VM                  |
 | `disks`           | list of dict | []                    | List of disks to be added to the VM        |
 | ↳ `name`          | string       | -                     | Name of the disk                           |
@@ -69,23 +61,24 @@ The table below summarizes all supported settings for specifying VM properties. 
 | `forwarded_ports` | list of dict | []                    | NAT adapter port forwarding rules          |
 | ↳ `guest`         | int          | -                     | Port on the VM                             |
 | ↳ `host`          | int          | -                     | Port on the physical system                |
-| `intnet`          | bool         | `false`               | Use internal network instead of host-only  |
-| `bridged`         | bool         | `false`               | Use Bridged Adapter instead of host-only   |
-| ↳ `bridge`        | string       | *vagrant will ask*    | Chosen adapter for the Bridged Adapter     |
-| `ip`              | string       | DHCP                  | IP address for the VM                      |
-| `mac`             | string       | -                     | MAC address for the NIC                    |
+| `group`           | string       | -                     | group where the VM is part of in VBox      |
 | `memory`          | int          | -                     | Memory size in MB                          |
 | `name`            | string       | -                     | Hostname for the VM (**mandatory**)        |
-| `vm_name`         | string       | *folder-name-randomNr*| Showed name in VBox                        |
-| `group`           | string       | -                     | group where the VM is part of in VBox      |
-| `netmask`         | string       | `255.255.255.0`       | Network mask                               |
+| `networks`        | list of dict | []                    | Network adapters (see examples below)      |
+| ↳ `ip`            | string       | DHCP                  | IP address for the VM                      |
+| ↳ `bridge`        | string       | *vagrant will ask*    | Chosen adapter for the Bridged Adapter     |
+| ↳ `bridged`       | bool         | `false`               | Use Bridged Adapter instead of host-only   |
+| ↳ `intnet`        | bool         | `false`               | Use internal network instead of host-only  |
+| ↳ `mac`           | string       | *random MAC*          | MAC address for the NIC                    |
+| ↳ `netmask`       | string       | `255.255.255.0`       | Network mask                               |
 | `show_gui`        | bool         | `false`               | VM will show it's GUI by default           |
-| `ssh_username`    | string       | -                     | username for the admin user                |
-| `ssh_password`    | string       | -                     | password for the admin user                |
+| `ssh_username`    | string       | `vagrant`             | username for the admin user                |
+| `ssh_password`    | string       | `vagrant`             | password for the admin user                |
 | `synced_folders`  | list of dict | []                    | Synced folders (see examples below)        |
 | ↳ `src`           | string       | -                     | Source directory on the host system        |
 | ↳ `dest`          | string       | -                     | Mount point in the guest                   |
 | ↳ `options`       | dict         | -                     | Options for the synced folder              |
+| `vm_name`         | string       | *folder-name-randomNr*| Name shown in VBox                         |
 
 ### Remarks
 
@@ -101,6 +94,7 @@ The table below summarizes all supported settings for specifying VM properties. 
 
     ```yaml
     - name: 'srv001'
+      box: bento/almalinux-10
     ```
 
     This will create a VM based on the default base box, attached to the first available host-only adapter. The VM will be assigned with an IP address by the host-only adapter's DHCP server.
@@ -109,6 +103,7 @@ The table below summarizes all supported settings for specifying VM properties. 
 
     ```yaml
     - name: 'srv001'
+      box: bento/almalinux-10
       networks:
         - ip: '192.0.2.10'
     ```
@@ -119,6 +114,7 @@ The table below summarizes all supported settings for specifying VM properties. 
 
     ```yaml
     - name: 'srv001'
+      box: bento/almalinux-10
       cpus: 4
       memory: 4096
       networks:
@@ -131,7 +127,7 @@ The table below summarizes all supported settings for specifying VM properties. 
 
     ```yaml
     - name: 'el'
-      box: 'bento/almalinux-9'
+      box: 'bento/almalinux-10'
       networks:
         - ip: '192.168.56.10'
 
@@ -141,13 +137,14 @@ The table below summarizes all supported settings for specifying VM properties. 
         - ip: '192.168.56.11'
     ```
 
-    Two VMs, each based on a different base box, viz. AlmaLinux 9 and the latest Fedora, respectively.
+    Two VMs, each based on a different base box, viz. AlmaLinux 10 and the latest Fedora, respectively.
 
 - **Other networking options**
 
 
     ```yaml
     - name: 'srv001'
+      box: bento/almalinux-10
       networks:
         - ip: '172.19.0.10'
           netmask: '255.255.0.0'
@@ -161,6 +158,7 @@ The table below summarizes all supported settings for specifying VM properties. 
 
     ```yaml
     - name: 'srv001'
+      box: bento/almalinux-10
       disks:
         - name: 'data'
           size: '5GB'
@@ -174,6 +172,7 @@ The table below summarizes all supported settings for specifying VM properties. 
 
     ```yaml
     - name: 'srv001'
+      box: bento/almalinux-10
       forwarded_ports:
         - guest: 80
           host: 8080
@@ -207,6 +206,7 @@ The table below summarizes all supported settings for specifying VM properties. 
 
     ```yaml
     - name: 'srv001'
+      box: bento/almalinux-10
       networks:
         - ip: '192.168.56.33'
       synced_folders:
@@ -225,9 +225,9 @@ The table below summarizes all supported settings for specifying VM properties. 
 
     Directory `test` (relative to the directory with the `Vagrantfile`) will be synchronized with `/tmp/test` in the VM. The second folder, `www`, will be synchronized with `/var/www/html` in the VM. The options specified in the `options:` section are passed to the Vagrant command line as-is. In this example, the directory will be created if it does not exist, and the owner and group will be set to `root` (instead of the `vagrant` user). The mount options are also specified as a list of strings in the format `'key=value'` (so *not* in YAML format `key: value`!).
 
-## Provisioning
+## Provisioning scripts
 
-For each host you defined, you can put a shell script in the `provisioning/` directory with the same name as the VM, e.g. [srv001.sh](provisioning/srv001.sh). That script will be executed (with root privileges) when the VM is created, or when you run `vagrant provision` on an existing VM.
+For each **Linux VM** you defined, you can put a shell script in the `provisioning/` directory with the same name as the VM, e.g. [srv001.sh](provisioning/srv001.sh). That script will be executed (with root privileges) when the VM is created, or when you run `vagrant provision` on an existing VM.
 
 Currently, the `provisioning/` directory also contains two other scripts:
 
@@ -235,6 +235,8 @@ Currently, the `provisioning/` directory also contains two other scripts:
 - [common.sh](provisioning/common.sh), which contains provisioning tasks that are common to all VMs in your Vagrant environment.
 
 Host-specific provisioning scripts may source both files.
+
+**Windows VMs** can be provisioned with a PowerShell script with the same name as the VM, e.g. [CLIENT-01.ps1](provisioning/CLIENT-01.ps1).
 
 ## Contributors
 
